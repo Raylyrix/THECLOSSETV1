@@ -1,0 +1,30 @@
+import * as THREE from 'three';
+import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
+
+export async function exportMeshAsGLB(textureCanvas: HTMLCanvasElement) {
+  const geometry = new THREE.SphereGeometry(0.8, 64, 64); // placeholder geo
+  const texture = new THREE.CanvasTexture(textureCanvas);
+  texture.flipY = false;
+  texture.anisotropy = 16;
+  texture.colorSpace = THREE.SRGBColorSpace;
+  const material = new THREE.MeshStandardMaterial({ map: texture });
+  const mesh = new THREE.Mesh(geometry, material);
+  const scene = new THREE.Scene();
+  scene.add(mesh);
+  const exporter = new GLTFExporter();
+  return new Promise<void>((resolve, reject) => {
+    exporter.parse(scene, (gltf: any) => {
+      const blob = new Blob([gltf], { type: 'application/octet-stream' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'model.glb';
+      a.click();
+      URL.revokeObjectURL(url);
+      resolve();
+    }, (err: any) => reject(err), { binary: true, embedImages: true });
+  });
+}
+
+
+
